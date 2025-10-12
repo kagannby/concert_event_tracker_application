@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: concert_tracker_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - concert_network
+    environment:
+      - DB_HOST=db
+      - DB_USER=concert_user
+      - DB_PASS=concert_pass
+      - DB_NAME=concert_tracker
+
+  db:
+    image: mysql:8.0
+    container_name: concert_tracker_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: concert_tracker
+      MYSQL_USER: concert_user
+      MYSQL_PASSWORD: concert_pass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql
+    networks:
+      - concert_network
+    ports:
+      - "3306:3306"
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: concert_tracker_phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: rootpass
+    depends_on:
+      - db
+    networks:
+      - concert_network
+
+volumes:
+  db_data:
+
+networks:
+  concert_network:
+    driver: bridge

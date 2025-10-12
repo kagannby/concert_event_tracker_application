@@ -1,0 +1,34 @@
+# Enable RewriteEngine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Deny access to sensitive files
+    <FilesMatch "^\.">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+
+    # Protect config directory
+    RewriteRule ^config/ - [F,L]
+
+    # Set default charset
+    AddDefaultCharset UTF-8
+
+    # Enable error reporting (disable in production)
+    php_flag display_errors On
+    php_flag display_startup_errors On
+    php_value error_reporting E_ALL
+</IfModule>
+
+# Prevent directory browsing
+Options -Indexes
+
+# Set default index file
+DirectoryIndex index.php
+
+# File upload settings
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+php_value max_execution_time 300
+php_value max_input_time 300
